@@ -5,6 +5,7 @@ Seventeen bench projects for the original Raspberry Pi Pico (RP2040) with Circui
 ## Start here
 
 - [Hardware Project Handbook (PDF)](hardware-project-handbook.pdf)
+- [Illustrated Build Companion (PDF)](illustrated-build-companion.pdf)
 - [Software and home-server projects](software-projects.md)
 
 Start with the door reminder for digital inputs, the desk light for analog input and PWM, or the humidity logger for I2C. Each project’s README names its technologies and gives three small milestones.
@@ -21,9 +22,22 @@ Original Raspberry Pi Pico (RP2040) with headers, USB data cable, breadboard, ju
 ## Board setup
 
 1. Download the stable CircuitPython UF2 for the original Pico. Hold BOOTSEL while plugging in the USB data cable, then drop the UF2 onto RPI-RP2. The board remounts as CIRCUITPY.
+
+   ![Flash CircuitPython on the original Pico. Hold BOOTSEL: Plug in the USB data cable. RPI-RP2: Copy the Pico UF2. CIRCUITPY: Wait for it to remount](images/board/step-01.png)
+
 2. Open the project folder and install its libraries in CIRCUITPY/lib. Use the bundle matching your CircuitPython major version, or install CircUp and run the project’s listed command.
+
+   ![Install the project libraries. Project README: Find the library list. CIRCUITPY drive: Open or create lib. Matching bundle: Copy the required modules](images/board/step-02.png)
+
 3. Wire the hardware with power off. Reconnect USB and copy the project’s code.py to the CIRCUITPY root. It starts on save or reset.
+
+   ![Wire before copying code.py. USB unplugged: Build the circuit. Check pin labels: Confirm grounds and voltages. CIRCUITPY root: Copy code.py after reconnecting](images/board/step-03.png)
+
 4. Open the USB serial console. If you missed startup output, press Ctrl+C to stop and Ctrl+D at the prompt to restart. Power up external actuators only after checking wiring and clearing their travel.
+
+   ![Open the USB serial console. Press Ctrl+C to interrupt. / >>>  / Press Ctrl+D to restart.](images/board/step-04.png)
+
+Example readings and screen layouts are illustrative. Use the wiring tables and your component pinouts for exact connections.
 
 ## Wiring conventions
 
