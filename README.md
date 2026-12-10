@@ -65,6 +65,10 @@ Example readings and screen layouts are illustrative. Use the wiring tables and 
 - [Motorized camera turntable](projects/16-motorized-camera-turntable/README.md) · 5-8 hours · Involved
 - [Mini test stand](projects/17-mini-test-stand/README.md) · 5-8 hours · Involved
 
+## ESP32 projects
+
+- [Ceiling vibration logger](projects/18-ceiling-vibration-logger/README.md) · Parts list and removable floor-standing mount guide
+
 ## References
 
 - [Pico board + CircuitPython](https://circuitpython.org/board/raspberry_pi_pico/)
