@@ -1,6 +1,6 @@
 # Ceiling vibration logger
 
-Build a removable, floor-standing mount for an ESP32 and a low-noise accelerometer. The sensor measures how much the ceiling surface moves during a thump. This guide covers the fixture, wiring, and a validation procedure for a future serial logger.
+Build a removable, floor-standing mount for an ESP32 and a low-noise accelerometer. The sensor measures how much the ceiling surface moves during a thump. Use the Arduino sketch to stream three-axis acceleration and the Python script to save a CSV and generate a plot. The [Hardware Project Handbook](../../hardware-project-handbook.pdf) covers setup and capture. The [Illustrated Build Companion](../../illustrated-build-companion.pdf) shows the mount and contact test.
 
 ## Where to use it
 
@@ -61,20 +61,44 @@ These GPIO assignments are for the ESP32-C3-DevKitM-1. Match the evaluation boar
 
 | ESP32-C3 | EVAL-ADXL355Z |
 | --- | --- |
-| 3V3 | P1 VDD and VDDIO |
-| GND | P1 VSS/VSSIO |
+| 3V3 | P1 pin 1 (VDDIO) and pin 3 (VDD) |
+| GND | P1 pin 5, GND |
 | GPIO4 | P2 pin 4, SCLK |
 | GPIO5 | P2 pin 5, MISO |
 | GPIO6 | P2 pin 6, MOSI |
 | GPIO7 | P2 pin 2, CS |
-| GPIO10 (optional) | P1 DRDY |
+| GPIO10 (optional for future interrupt-based sampling) | P1 pin 6, DRDY |
 
-Leave the V1P8ANA and V1P8DIG test connections open when using the board's internal regulators. Use short sensor wires and keep the longer run on USB. Once the firmware can read the device ID, set the ADXL355 to measurement mode and stream timestamped Z-axis samples at 500 Hz as a starting point. [ADXL355 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl354_adxl355.pdf)
+Leave the V1P8ANA and V1P8DIG test connections open when using the board's internal regulators. Use short sensor wires and keep the longer run on USB. The sketch verifies the device ID, configures ±2 g and a nominal 500 Hz output rate, and reads X, Y, and Z whenever the sensor reports fresh data. [ADXL355 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl354_adxl355.pdf)
+
+## Flash, record, and plot
+
+1. With USB unplugged, wire the sensor using the table above. For the first test, leave the boards on the bench.
+2. In Arduino IDE, install **esp32 by Espressif Systems** using Boards Manager. Open the [ceiling vibration logger sketch](arduino/ceiling_vibration_logger/ceiling_vibration_logger.ino). Select **ESP32C3 Dev Module**, the board's USB serial port, and **USB CDC On Boot → Disabled** for the DevKitM-1's onboard USB-to-UART bridge. Upload the sketch. [Arduino-ESP32 installation](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+3. Open Serial Monitor at **230400 baud**, then press **RESET** on the board. You should see `uptime_us,x_counts,y_counts,z_counts` followed by numeric rows. Slowly tilt the sensor and watch gravity shift between axes. If the device ID fails, unplug USB and recheck the 3.3 V supply, ground, and SPI pins. Close Serial Monitor before using Python.
+4. From this project's directory, create a virtual environment, install the dependencies, and list serial ports.
+
+   ```sh
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   python -m serial.tools.list_ports
+   ```
+
+   On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two commands.
+5. Replace `PORT` with the listed device, such as `/dev/cu.usbserial-0001` on macOS, `/dev/ttyUSB0` on Linux, or `COM5` on Windows.
+
+   ```sh
+   python log_acceleration.py record PORT bench.csv --seconds 10
+   python log_acceleration.py plot bench.csv bench.png
+   ```
+
+   The CSV stores board uptime, elapsed seconds, and X/Y/Z acceleration in g, including gravity. The PNG subtracts each axis's median and displays the result in milli-g (mg). Expect roughly 5,000 samples in ten seconds when the stream keeps up. Timing gaps flag sample intervals over 3 ms. Use a fresh filename for each run.
 
 ## Verify the mount before logging events
 
-1. Capture a quiet baseline with the plate touching. Have a helper gently tap a nearby ceiling spot if it is safely within reach. Keep clear of the stand. Use the same spot for both recordings.
-2. Lower the head a few millimeters and repeat the same test. The tap should be easier to distinguish with the plate touching. Then walk near the stand in both configurations to see how much floor vibration reaches the sensor.
+1. At the ceiling, run the same record and plot commands with `contact.csv` and `contact.png`. Capture a quiet baseline with the plate touching. Have a helper gently tap a nearby ceiling spot if it is safely within reach. Keep clear of the stand. Use the same spot for both recordings.
+2. Lower the head a few millimeters and repeat into `stand-only.csv` and `stand-only.png`. The tap should be easier to distinguish with the plate touching. Then walk near the stand in both configurations to see how much floor vibration reaches the sensor.
 3. Repeat the contact setup and compare traces. If the response varies substantially between setups, check for loose guide screws, cable pull, stand wobble, or a rocking plate before comparing positions.
 4. Keep a timestamped log during a few thumps you hear. Plot the samples and mark those times, then compare their peaks with the quiet baseline. That gives you a practical first test of whether this mount works on your ceiling.
 

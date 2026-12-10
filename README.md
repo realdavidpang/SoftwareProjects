@@ -67,7 +67,7 @@ Example readings and screen layouts are illustrative. Use the wiring tables and 
 
 ## ESP32 projects
 
-- [Ceiling vibration logger](projects/18-ceiling-vibration-logger/README.md) · Parts list and removable floor-standing mount guide
+- [Ceiling vibration logger](projects/18-ceiling-vibration-logger/README.md) · Removable floor-standing mount, Arduino firmware, and Python capture and plotting
 
 ## References
 
